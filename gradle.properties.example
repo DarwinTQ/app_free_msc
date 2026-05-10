@@ -9,8 +9,8 @@ android.nonTransitiveRClass=true
 # Obtén estos datos en https://developer.spotify.com/dashboard
 spotifyClientId=YOUR_SPOTIFY_CLIENT_ID
 spotifyClientIdDebug=YOUR_SPOTIFY_CLIENT_ID
-spotifyRedirectUri=YOUR_REDIRECT_URI
-spotifyRedirectUriDebug=YOUR_REDIRECT_URI
+spotifyRedirectUri=freemsc://callback
+spotifyRedirectUriDebug=freemsc://callback
 
 # === SUPABASE CREDENTIALS ===
 # Obtén estos datos en https://supabase.com -> Project Settings -> API

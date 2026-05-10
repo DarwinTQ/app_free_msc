@@ -123,12 +123,11 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
-            android:text="Demo: demo@freemsc.app / demo123"
             android:textColor="@color/textTertiary"
             android:textSize="12sp"
-            app:layout_constraintTop_toBottomOf="@+id/login_button_container"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintTop_toBottomOf="@+id/login_button_container" />
 
         <!-- Register Link -->
         <TextView

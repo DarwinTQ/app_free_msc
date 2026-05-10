@@ -1,11 +1,13 @@
 package com.freemsc.app.ui.main;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
@@ -20,10 +22,24 @@ import com.freemsc.app.ui.player.PlayerBottomSheetFragment;
 import com.freemsc.app.ui.player.PlayerManager;
 import com.freemsc.app.ui.profile.ProfileFragment;
 import com.freemsc.app.ui.search.SearchFragment;
+import com.freemsc.app.util.Constants;
+import com.freemsc.app.util.TokenManager;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.card.MaterialCardView;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.IOException;
+
+import okhttp3.FormBody;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
+
 public class MainActivity extends AppCompatActivity implements PlayerManager.PlaybackListener {
+
+    private static final String TAG = "MainActivity";
 
     private BottomNavigationView bottomNavigation;
     private MaterialCardView miniPlayerCard;
@@ -59,13 +75,104 @@ public class MainActivity extends AppCompatActivity implements PlayerManager.Pla
             if (savedInstanceState == null) {
                 loadFragment(new HomeFragment());
             }
+
+            handleSpotifyRedirect(getIntent());
         } catch (Exception e) {
-            Log.e("MainActivity", "Error in onCreate", e);
+            Log.e(TAG, "Error in onCreate", e);
             Intent intent = new Intent(this, LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
             finish();
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleSpotifyRedirect(intent);
+    }
+
+    private void handleSpotifyRedirect(Intent intent) {
+        if (intent == null || intent.getData() == null) return;
+
+        Uri data = intent.getData();
+        if (!"freemsc".equals(data.getScheme()) || !"callback".equals(data.getHost())) return;
+
+        String code = data.getQueryParameter("code");
+        if (code == null || code.isEmpty()) {
+            Log.e(TAG, "Spotify auth error: " + data.getQueryParameter("error"));
+            return;
+        }
+
+        String verifier = getSharedPreferences("spotify_pkce", MODE_PRIVATE)
+                .getString("code_verifier", null);
+        if (verifier == null) {
+            Log.e(TAG, "No code verifier found");
+            Toast.makeText(this, "Error: sesi\u00f3n expirada, intenta de nuevo", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        exchangeSpotifyCode(code, verifier);
+    }
+
+    private void exchangeSpotifyCode(String code, String verifier) {
+        Toast.makeText(this, "Conectando con Spotify...", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            try {
+                OkHttpClient client = new OkHttpClient.Builder()
+                        .connectTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+                        .build();
+
+                FormBody body = new FormBody.Builder()
+                        .add("grant_type", "authorization_code")
+                        .add("code", code)
+                        .add("redirect_uri", Constants.SPOTIFY_REDIRECT_URI)
+                        .add("client_id", Constants.SPOTIFY_CLIENT_ID)
+                        .add("code_verifier", verifier)
+                        .build();
+
+                Request request = new Request.Builder()
+                        .url(Constants.SPOTIFY_ACCOUNTS_BASE_URL + "api/token")
+                        .header("Content-Type", "application/x-www-form-urlencoded")
+                        .post(body)
+                        .build();
+
+                try (Response response = client.newCall(request).execute()) {
+                    String jsonStr = response.body() != null ? response.body().string() : "";
+                    if (!response.isSuccessful()) {
+                        Log.e(TAG, "Token exchange failed: " + jsonStr);
+                        runOnUiThread(() -> Toast.makeText(this,
+                                "Error al conectar Spotify: " + response.code(), Toast.LENGTH_LONG).show());
+                        return;
+                    }
+
+                    JSONObject json = new JSONObject(jsonStr);
+                    String accessToken = json.optString("access_token");
+                    String refreshToken = json.optString("refresh_token");
+                    long expiresIn = json.optLong("expires_in", 3600);
+
+                    if (accessToken != null && !accessToken.isEmpty()) {
+                        TokenManager tokenManager = new TokenManager(this);
+                        tokenManager.saveSpotifyTokens(accessToken, refreshToken, expiresIn);
+                        Log.d(TAG, "Spotify tokens saved successfully");
+                    }
+
+                    getSharedPreferences("spotify_pkce", MODE_PRIVATE)
+                            .edit()
+                            .remove("code_verifier")
+                            .apply();
+
+                    runOnUiThread(() -> {
+                        Toast.makeText(this, "Spotify conectado!", Toast.LENGTH_SHORT).show();
+                    });
+                }
+            } catch (IOException | JSONException e) {
+                Log.e(TAG, "Token exchange error", e);
+                runOnUiThread(() -> Toast.makeText(this,
+                        "Error de red: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        }).start();
     }
 
     private void setupBottomNavigation() {

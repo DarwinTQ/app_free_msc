@@ -75,6 +75,14 @@
     <string name="ok">Aceptar</string>
     <string name="no_results">Sin resultados</string>
 
+    <!-- Spotify Connect -->
+    <string name="spotify_connect">Spotify</string>
+    <string name="spotify_not_connected">No conectado</string>
+    <string name="spotify_connected">Conectado</string>
+    <string name="connect">Conectar</string>
+    <string name="disconnect">Desconectar</string>
+    <string name="spotify_connect_loading">Conectando…</string>
+
     <!-- Validation -->
     <string name="invalid_email">Ingresa un correo válido</string>
     <string name="invalid_password">La contraseña debe tener al menos 6 caracteres</string>
