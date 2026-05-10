@@ -49,6 +49,7 @@ public class LoginActivity extends AppCompatActivity {
 
         setupTextWatchers();
         setupClickListeners();
+        setupDemoHint();
     }
 
     private void setupTextWatchers() {
@@ -68,6 +69,11 @@ public class LoginActivity extends AppCompatActivity {
 
         emailInput.addTextChangedListener(watcher);
         passwordInput.addTextChangedListener(watcher);
+    }
+
+    private void setupDemoHint() {
+        emailInput.setText("demo@freemsc.app");
+        passwordInput.setText("demo123");
     }
 
     private void setupClickListeners() {

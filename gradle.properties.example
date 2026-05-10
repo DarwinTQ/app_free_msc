@@ -5,12 +5,14 @@ org.gradle.parallel=true
 org.gradle.caching=true
 android.nonTransitiveRClass=true
 
-# === CONFIGURACIÓN REQUERIDA ===
-# Crea un archivo gradle.properties.local y pon estas variables ahí,
-# o usa ~/.gradle/gradle.properties con tus valores reales.
+# === SPOTIFY CREDENTIALS ===
+# Obtén estos datos en https://developer.spotify.com/dashboard
 spotifyClientId=YOUR_SPOTIFY_CLIENT_ID
 spotifyClientIdDebug=YOUR_SPOTIFY_CLIENT_ID
-spotifyRedirectUri=freemsc://callback
-spotifyRedirectUriDebug=freemsc://callback
+spotifyRedirectUri=YOUR_REDIRECT_URI
+spotifyRedirectUriDebug=YOUR_REDIRECT_URI
+
+# === SUPABASE CREDENTIALS ===
+# Obtén estos datos en https://supabase.com -> Project Settings -> API
 supabaseUrl=https://YOUR_PROJECT.supabase.co
 supabaseAnonKey=YOUR_SUPABASE_ANON_KEY

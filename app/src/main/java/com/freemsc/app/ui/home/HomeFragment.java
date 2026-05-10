@@ -133,10 +133,10 @@ public class HomeFragment extends Fragment {
                     @Override
                     public void onSuccess(List<Track> result) {
                         if (!result.isEmpty()) {
-                            trendingList.setAdapter(new FeaturedAdapter(result, track -> {
-                                if (getActivity() != null) {
+                            trendingList.setAdapter(new FeaturedAdapter(result, item -> {
+                                if (getActivity() != null && item instanceof Track) {
                                     com.freemsc.app.ui.player.PlayerManager.getInstance(requireContext())
-                                            .playTrack(track);
+                                            .playTrack((Track) item);
                                 }
                             }));
                         }

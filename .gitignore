@@ -13,3 +13,9 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Credenciales y secretos — no subir a GitHub
+gradle.properties
+*.key
+*.pem
+secrets.*

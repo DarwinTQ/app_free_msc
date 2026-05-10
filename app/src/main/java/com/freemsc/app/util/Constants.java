@@ -1,5 +1,7 @@
 package com.freemsc.app.util;
 
+import com.freemsc.app.BuildConfig;
+
 public final class Constants {
 
     private Constants() {}

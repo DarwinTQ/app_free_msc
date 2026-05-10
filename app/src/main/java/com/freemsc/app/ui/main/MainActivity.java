@@ -1,21 +1,21 @@
 package com.freemsc.app.ui.main;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.freemsc.app.R;
 import com.freemsc.app.data.model.PlaybackState;
-import com.freemsc.app.data.model.Track;
+import com.freemsc.app.ui.auth.LoginActivity;
 import com.freemsc.app.ui.home.HomeFragment;
 import com.freemsc.app.ui.library.LibraryFragment;
-import com.freemsc.app.ui.player.MiniPlayerView;
 import com.freemsc.app.ui.player.PlayerBottomSheetFragment;
 import com.freemsc.app.ui.player.PlayerManager;
 import com.freemsc.app.ui.profile.ProfileFragment;
@@ -36,29 +36,35 @@ public class MainActivity extends AppCompatActivity implements PlayerManager.Pla
     private PlayerManager playerManager;
     private PlayerBottomSheetFragment playerBottomSheet;
 
-    private Fragment currentFragment;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
+        try {
+            setContentView(R.layout.activity_main);
 
-        playerManager = PlayerManager.getInstance(this);
-        playerManager.addListener(this);
+            playerManager = PlayerManager.getInstance(this);
+            playerManager.addListener(this);
 
-        bottomNavigation = findViewById(R.id.bottom_navigation);
-        miniPlayerContainer = findViewById(R.id.mini_player_container);
-        miniPlayerCard = findViewById(R.id.mini_player_card);
-        miniPlayerImage = findViewById(R.id.mini_player_image);
-        miniPlayerTitle = findViewById(R.id.mini_player_title);
-        miniPlayerArtist = findViewById(R.id.mini_player_artist);
-        miniPlayerPlayPause = findViewById(R.id.mini_player_play_pause);
+            bottomNavigation = findViewById(R.id.bottom_navigation);
+            miniPlayerContainer = findViewById(R.id.mini_player_container);
+            miniPlayerCard = findViewById(R.id.mini_player_card);
+            miniPlayerImage = findViewById(R.id.mini_player_image);
+            miniPlayerTitle = findViewById(R.id.mini_player_title);
+            miniPlayerArtist = findViewById(R.id.mini_player_artist);
+            miniPlayerPlayPause = findViewById(R.id.mini_player_play_pause);
 
-        setupBottomNavigation();
-        setupMiniPlayer();
+            setupBottomNavigation();
+            setupMiniPlayer();
 
-        if (savedInstanceState == null) {
-            loadFragment(new HomeFragment());
+            if (savedInstanceState == null) {
+                loadFragment(new HomeFragment());
+            }
+        } catch (Exception e) {
+            Log.e("MainActivity", "Error in onCreate", e);
+            Intent intent = new Intent(this, LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
         }
     }
 
@@ -66,14 +72,14 @@ public class MainActivity extends AppCompatActivity implements PlayerManager.Pla
         bottomNavigation.setOnItemSelectedListener(item -> {
             Fragment fragment = null;
 
-            int itemId = item.getItemId();
-            if (itemId == R.id.nav_home) {
+            int id = item.getItemId();
+            if (id == R.id.nav_home) {
                 fragment = new HomeFragment();
-            } else if (itemId == R.id.nav_search) {
+            } else if (id == R.id.nav_search) {
                 fragment = new SearchFragment();
-            } else if (itemId == R.id.nav_library) {
+            } else if (id == R.id.nav_library) {
                 fragment = new LibraryFragment();
-            } else if (itemId == R.id.nav_profile) {
+            } else if (id == R.id.nav_profile) {
                 fragment = new ProfileFragment();
             }
 
@@ -86,45 +92,65 @@ public class MainActivity extends AppCompatActivity implements PlayerManager.Pla
     }
 
     private void loadFragment(Fragment fragment) {
-        currentFragment = fragment;
-        FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
-        transaction.setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out);
-        transaction.replace(R.id.main_container, fragment);
-        transaction.commit();
+        try {
+            FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
+            transaction.setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out);
+            transaction.replace(R.id.main_container, fragment);
+            transaction.commit();
+        } catch (Exception e) {
+            Log.e("MainActivity", "Error loading fragment", e);
+        }
     }
 
     private void setupMiniPlayer() {
+        if (miniPlayerCard == null) return;
         miniPlayerCard.setOnClickListener(v -> openPlayerBottomSheet());
-        miniPlayerPlayPause.setOnClickListener(v -> {
-            playerManager.togglePlayPause();
-            updateMiniPlayerPlayPauseIcon();
-        });
+        if (miniPlayerPlayPause != null) {
+            miniPlayerPlayPause.setOnClickListener(v -> {
+                playerManager.togglePlayPause();
+                updateMiniPlayerPlayPauseIcon();
+            });
+        }
     }
 
     public void openPlayerBottomSheet() {
-        if (playerManager.getCurrentTrack() != null) {
-            if (playerBottomSheet == null) {
-                playerBottomSheet = new PlayerBottomSheetFragment();
+        try {
+            if (playerManager.getCurrentTrack() != null) {
+                if (playerBottomSheet == null) {
+                    playerBottomSheet = new PlayerBottomSheetFragment();
+                }
+                if (!playerBottomSheet.isAdded()) {
+                    playerBottomSheet.show(getSupportFragmentManager(), "player_bottom_sheet");
+                }
             }
-            if (!playerBottomSheet.isAdded()) {
-                playerBottomSheet.show(getSupportFragmentManager(), "player_bottom_sheet");
-            }
+        } catch (Exception e) {
+            Log.e("MainActivity", "Error opening player sheet", e);
         }
     }
 
     @Override
     public void onPlaybackStateChanged(PlaybackState state) {
-        updateMiniPlayer(state);
+        try {
+            updateMiniPlayer(state);
+        } catch (Exception e) {
+            Log.e("MainActivity", "Error updating player", e);
+        }
     }
 
     private void updateMiniPlayer(PlaybackState state) {
         if (state.hasTrack()) {
-            miniPlayerContainer.setVisibility(View.VISIBLE);
-            miniPlayerTitle.setText(state.getCurrentTrack().getName());
-            miniPlayerArtist.setText(state.getCurrentTrack().getArtistName());
+            if (miniPlayerContainer != null) {
+                miniPlayerContainer.setVisibility(View.VISIBLE);
+            }
+            if (miniPlayerTitle != null) {
+                miniPlayerTitle.setText(state.getCurrentTrack().getName());
+            }
+            if (miniPlayerArtist != null) {
+                miniPlayerArtist.setText(state.getCurrentTrack().getArtistName());
+            }
 
             String imageUrl = state.getCurrentTrack().getImageUrl();
-            if (imageUrl != null) {
+            if (imageUrl != null && miniPlayerImage != null) {
                 com.bumptech.glide.Glide.with(this)
                         .load(imageUrl)
                         .centerCrop()
@@ -134,11 +160,14 @@ public class MainActivity extends AppCompatActivity implements PlayerManager.Pla
 
             updateMiniPlayerPlayPauseIcon();
         } else {
-            miniPlayerContainer.setVisibility(View.GONE);
+            if (miniPlayerContainer != null) {
+                miniPlayerContainer.setVisibility(View.GONE);
+            }
         }
     }
 
     private void updateMiniPlayerPlayPauseIcon() {
+        if (miniPlayerPlayPause == null) return;
         if (playerManager.isPlaying()) {
             miniPlayerPlayPause.setImageResource(R.drawable.ic_pause);
         } else {
@@ -153,6 +182,8 @@ public class MainActivity extends AppCompatActivity implements PlayerManager.Pla
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        playerManager.removeListener(this);
+        if (playerManager != null) {
+            playerManager.removeListener(this);
+        }
     }
 }

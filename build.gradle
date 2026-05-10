@@ -3,23 +3,13 @@ buildscript {
         compileSdkVersion = 34
         minSdkVersion = 24
         targetSdkVersion = 34
-        buildToolsVersion = "34.0.0"
     }
     repositories {
         google()
         mavenCentral()
-        maven { url "https://jitpack.io" }
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.2.2'
-    }
-}
-
-allprojects {
-    repositories {
-        google()
-        mavenCentral()
-        maven { url "https://jitpack.io" }
+        classpath 'com.android.tools.build:gradle:8.7.3'
     }
 }
 

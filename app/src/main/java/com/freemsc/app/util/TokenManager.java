@@ -42,14 +42,40 @@ public class TokenManager {
         securePrefs.remove(Constants.KEY_SPOTIFY_TOKEN_EXPIRY);
     }
 
+    // === Generic secure storage access ===
+
+    public void putString(String key, String value) {
+        securePrefs.putString(key, value);
+    }
+
+    public String getString(String key, String defaultValue) {
+        return securePrefs.getString(key, defaultValue);
+    }
+
+    public void putLong(String key, long value) {
+        securePrefs.putLong(key, value);
+    }
+
+    public long getLong(String key, long defaultValue) {
+        return securePrefs.getLong(key, defaultValue);
+    }
+
+    public void putBoolean(String key, boolean value) {
+        securePrefs.putBoolean(key, value);
+    }
+
+    public boolean getBoolean(String key, boolean defaultValue) {
+        return securePrefs.getBoolean(key, defaultValue);
+    }
+
     // === Supabase Session ===
 
     public boolean hasSupabaseSession() {
-        return securePrefs.getBoolean("supabase_session_active", false);
+        return getBoolean("supabase_session_active", false);
     }
 
     public void setSupabaseSessionActive(boolean active) {
-        securePrefs.putBoolean("supabase_session_active", active);
+        putBoolean("supabase_session_active", active);
     }
 
     public void clearAll() {

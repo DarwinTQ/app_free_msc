@@ -1,12 +1,9 @@
 package com.freemsc.app.ui.splash;
 
-import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
 import android.animation.ObjectAnimator;
-import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
+import android.util.Log;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.TextView;
 
@@ -22,18 +19,23 @@ public class SplashActivity extends AppCompatActivity {
     private TextView logoText;
     private TextView subtitleText;
     private AuthRepository authRepository;
+    private boolean navigated = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_splash);
+        try {
+            setContentView(R.layout.activity_splash);
 
-        logoText = findViewById(R.id.splash_logo);
-        subtitleText = findViewById(R.id.splash_subtitle);
+            logoText = findViewById(R.id.splash_logo);
+            subtitleText = findViewById(R.id.splash_subtitle);
+            authRepository = new AuthRepository(this);
 
-        authRepository = new AuthRepository(this);
-
-        animateLogo();
+            animateLogo();
+        } catch (Exception e) {
+            Log.e("SplashActivity", "Error in onCreate", e);
+            navigate();
+        }
     }
 
     private void animateLogo() {
@@ -53,27 +55,35 @@ public class SplashActivity extends AppCompatActivity {
         translateLogo.start();
 
         logoText.postDelayed(() -> {
-            ObjectAnimator fadeInSubtitle = ObjectAnimator.ofFloat(subtitleText, "alpha", 0f, 1f);
-            fadeInSubtitle.setDuration(600);
-            fadeInSubtitle.setInterpolator(new AccelerateDecelerateInterpolator());
-            fadeInSubtitle.start();
+            if (!isFinishing()) {
+                ObjectAnimator fadeInSubtitle = ObjectAnimator.ofFloat(subtitleText, "alpha", 0f, 1f);
+                fadeInSubtitle.setDuration(600);
+                fadeInSubtitle.setInterpolator(new AccelerateDecelerateInterpolator());
+                fadeInSubtitle.start();
+            }
         }, 500);
 
         logoText.postDelayed(this::navigate, 2000);
     }
 
     private void navigate() {
-        boolean isLoggedIn = authRepository.isLoggedIn();
-        Intent intent;
+        if (navigated || isFinishing()) return;
+        navigated = true;
 
-        if (isLoggedIn) {
-            intent = new Intent(SplashActivity.this, MainActivity.class);
-        } else {
-            intent = new Intent(SplashActivity.this, LoginActivity.class);
+        try {
+            boolean isLoggedIn = authRepository != null && authRepository.isLoggedIn();
+            Intent intent = isLoggedIn
+                    ? new Intent(SplashActivity.this, MainActivity.class)
+                    : new Intent(SplashActivity.this, LoginActivity.class);
+
+            startActivity(intent);
+            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+            finish();
+        } catch (Exception e) {
+            Log.e("SplashActivity", "Navigation error", e);
+            Intent intent = new Intent(SplashActivity.this, LoginActivity.class);
+            startActivity(intent);
+            finish();
         }
-
-        startActivity(intent);
-        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-        finish();
     }
 }

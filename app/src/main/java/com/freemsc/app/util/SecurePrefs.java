@@ -2,12 +2,10 @@ package com.freemsc.app.util;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 
 import androidx.security.crypto.EncryptedSharedPreferences;
 import androidx.security.crypto.MasterKey;
-
-import java.io.IOException;
-import java.security.GeneralSecurityException;
 
 public final class SecurePrefs {
 
@@ -26,7 +24,8 @@ public final class SecurePrefs {
                     EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
                     EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
             );
-        } catch (GeneralSecurityException | IOException e) {
+        } catch (Exception e) {
+            Log.w("SecurePrefs", "EncryptedPrefs failed, using fallback", e);
             prefs = context.getSharedPreferences(Constants.PREFS_NAME + "_fallback", Context.MODE_PRIVATE);
         }
     }

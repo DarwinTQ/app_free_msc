@@ -1,8 +1,8 @@
 package com.freemsc.app;
 
 import android.app.Application;
+import android.util.Log;
 
-import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.target.ViewTarget;
 
 public class FreeMSCApplication extends Application {
@@ -14,16 +14,15 @@ public class FreeMSCApplication extends Application {
         super.onCreate();
         instance = this;
 
-        ViewTarget.setTagId(R.id.glide_tag);
-
-        if (BuildConfig.DEBUG) {
-            android.os.StrictMode.setThreadPolicy(
-                    new android.os.StrictMode.ThreadPolicy.Builder()
-                            .detectAll()
-                            .penaltyLog()
-                            .build()
-            );
+        try {
+            ViewTarget.setTagId(R.id.glide_tag);
+        } catch (Exception e) {
+            Log.e("FreeMSC", "Error setting Glide tag ID", e);
         }
+
+        Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
+            Log.e("FreeMSC_CRASH", "App crashed on thread: " + thread.getName(), throwable);
+        });
     }
 
     public static FreeMSCApplication getInstance() {
